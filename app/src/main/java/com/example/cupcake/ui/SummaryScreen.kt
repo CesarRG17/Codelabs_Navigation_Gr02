@@ -14,6 +14,8 @@
  * limitations under the License.
  */
 package com.example.cupcake.ui
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,7 +49,9 @@ import com.example.cupcake.ui.theme.CupcakeTheme
  */
 @Composable
 fun OrderSummaryScreen(
-    orderUiState: OrderUiState,
+    orderUiState: com.example.cupcake.data.OrderUiState,
+    onSendButtonClicked: () -> Unit = {},
+    onCancelButtonClicked: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val resources = LocalContext.current.resources
@@ -76,6 +80,26 @@ fun OrderSummaryScreen(
         Pair(stringResource(R.string.pickup_date), orderUiState.date)
     )
 
+    val context = LocalContext.current
+
+    // Texto que se va a compartir
+    val orderDetails = context.getString(
+        R.string.order_details,
+        numberOfCupcakes,
+        orderUiState.flavor,
+        orderUiState.date,
+        orderUiState.price
+    )
+
+    // Intent de Android para compartir texto
+    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, newOrder)
+        putExtra(Intent.EXTRA_TEXT, orderDetails)
+    }
+
+    val shareIntent = Intent.createChooser(sendIntent, null)
+
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.SpaceBetween
@@ -103,13 +127,13 @@ fun OrderSummaryScreen(
             ) {
                 Button(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {}
+                    onClick = { context.startActivity(shareIntent)}
                 ) {
                     Text(stringResource(R.string.send))
                 }
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = {}
+                    onClick = { onCancelButtonClicked() }
                 ) {
                     Text(stringResource(R.string.cancel))
                 }
@@ -124,6 +148,8 @@ fun OrderSummaryPreview() {
     CupcakeTheme {
         OrderSummaryScreen(
             orderUiState = OrderUiState(0, "Test", "Test", "$300.00"),
+            onSendButtonClicked = {},
+            onCancelButtonClicked = {},
             modifier = Modifier.fillMaxHeight()
         )
     }
